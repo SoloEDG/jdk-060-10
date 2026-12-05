@@ -6,6 +6,7 @@ import { PressPanel } from '../features/press';
 import { ProgressTrack, writeArchive } from '../features/progress';
 import type { PlateCommand, PressCommand } from '../shared/commands';
 import { WorkshopHeader } from './WorkshopHeader';
+import { DisambiguationRoom } from './DisambiguationRoom';
 import { routeAction, startSession } from './session';
 
 export function Workshop() {
@@ -13,6 +14,7 @@ export function Workshop() {
   const [slot, selectSlot] = useState(0);
   const [sort, selectSort] = useState<string | null>(null);
   const [archived, setArchived] = useState<string | null>(null);
+  const [room, setRoom] = useState<'press' | 'disamb'>('press');
   const chapter = chapters[state.chapter];
   const archiveSheet = state.milestones.find(item => item.chapterId === archived)?.sheet;
   const finished = state.milestones.some(item => item.chapterId === chapter.id);
@@ -48,6 +50,13 @@ export function Workshop() {
     dispatch({ type: 'enter', index });
   }
 
+  if (room === 'disamb') {
+    return <div className="room-switch">
+      <DisambiguationRoom />
+      <button type="button" className="room-return" onClick={() => setRoom('press')}>回到印坊</button>
+    </div>;
+  }
+
   return <main className="workshop">
     <WorkshopHeader chapter={chapter} index={state.chapter} finished={finished} />
     <div className="workbench">
@@ -66,5 +75,6 @@ export function Workshop() {
       <PressPanel pressure={state.pressure} ink={state.ink} sheet={archiveSheet ?? state.sheet}
         command={routePress} canPrint={state.plate.some(Boolean)} stale={state.stale && !archiveSheet} viewingArchive={Boolean(archiveSheet)} />
     </div>
+    <button type="button" className="room-entry" onClick={() => setRoom('disamb')}>入辨版房 · 残纸页次</button>
   </main>;
 }
